@@ -13,16 +13,16 @@ Future<void> main() async {
     publishableKey: 'sb_publishable_NnFGWrA3n-gbqOOwuIj9GQ_an9xFv3Y',
   );
 
-  runApp(const StreetFindApp());
+  runApp(const SteetFitApp());
 }
 
-class StreetFindApp extends StatelessWidget {
-  const StreetFindApp({super.key});
+class SteetFitApp extends StatelessWidget {
+  const SteetFitApp({super.key});
 
   @override
   Widget build(BuildContext context) {
      return MaterialApp(
-      title: 'StreetFind',
+      title: 'SteetFit',
       theme: buildAppTheme(),
       home: const AuthGate(),
     );
