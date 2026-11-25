@@ -4,6 +4,7 @@ import '../models/playground.dart';
 import '../theme/app_theme.dart';
 import '../widgets/condition_chip.dart';
 import '../widgets/equipment_chip.dart';
+import '../widgets/favorite_button.dart';
 
 class PlaygroundDetailScreen extends StatelessWidget {
   final Playground playground;
@@ -30,7 +31,7 @@ class PlaygroundDetailScreen extends StatelessWidget {
             ),
           ),
 
-          // бялата "лист" част със съдържанието
+          // "листът" със съдържанието
           Positioned.fill(
             top: 240,
             child: Container(
@@ -101,7 +102,7 @@ class PlaygroundDetailScreen extends StatelessWidget {
             ),
           ),
 
-          // бутон "назад"
+          // бутон "назад" (горе вляво)
           Positioned(
             top: topInset + 8,
             left: 16,
@@ -111,6 +112,16 @@ class PlaygroundDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.of(context).pop(),
               ),
+            ),
+          ),
+
+          // сърце "любима" (горе вдясно)
+          Positioned(
+            top: topInset + 8,
+            right: 16,
+            child: CircleAvatar(
+              backgroundColor: Colors.white,
+              child: FavoriteButton(playground: playground),
             ),
           ),
         ],

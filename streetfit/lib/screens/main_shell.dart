@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/favorites_store.dart';
 import 'diary_screen.dart';
 import 'favorites_screen.dart';
 import 'map_screen.dart';
@@ -23,6 +24,18 @@ class _MainShellState extends State<MainShell> {
     DiaryScreen(),
     ProfileScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    favoritesStore.load(); // зарежда любимите при влизане
+  }
+
+  @override
+  void dispose() {
+    favoritesStore.clear(); // чисти ги при изход
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

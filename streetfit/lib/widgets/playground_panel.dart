@@ -4,7 +4,8 @@ import '../models/playground.dart';
 import '../theme/app_theme.dart';
 import 'condition_chip.dart';
 import 'equipment_chip.dart';
-
+import 'favorite_button.dart';
+  
 class PlaygroundPanel extends StatelessWidget {
   final Playground playground;
   final VoidCallback onDetails;
@@ -47,13 +48,20 @@ class PlaygroundPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Text(
-            playground.name,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
+          Row(
+  children: [
+    Expanded(
+      child: Text(
+        playground.name,
+        style: Theme.of(context)
+            .textTheme
+            .titleLarge
+            ?.copyWith(fontWeight: FontWeight.w800),
+      ),
+    ),
+    FavoriteButton(playground: playground),
+  ],
+),
           if (playground.address != null) ...[
             const SizedBox(height: 2),
             Text(
