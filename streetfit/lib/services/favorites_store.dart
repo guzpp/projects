@@ -23,7 +23,8 @@ class FavoritesStore extends ChangeNotifier {
       final rows = await supabase
           .from('favorites')
           .select(
-            'playgrounds(*, playground_equipment(quantity, equipment_types(name)))',
+            'playgrounds(*, playground_equipment(quantity, equipment_types(name)))'
+            'playground_stats(avg_rating, ratings_count))',
           )
           .order('created_at', ascending: false);
 
@@ -69,6 +70,12 @@ class FavoritesStore extends ChangeNotifier {
       notifyListeners();
       return 'Неуспешна промяна. Провери връзката и опитай пак.';
     }
+  }
+    /// Подменя площадка в любимите с обновената ѝ версия (ако е там)
+  void replace(Playground updated) {
+    if (!isFavorite(updated.id)) return;
+    _items = _items.map((p) => p.id == updated.id ? updated : p).toList();
+    notifyListeners();
   }
 
   /// Изчиства при изход, за да не види следващият потребител чужди любими

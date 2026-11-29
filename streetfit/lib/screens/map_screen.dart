@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../config.dart';
 import '../models/playground.dart';
-import '../services/playground_service.dart';
+import '../services/playgrounds_store.dart';
 import '../theme/condition.dart';
 import '../widgets/playground_panel.dart';
 import 'playground_detail_screen.dart';
@@ -17,21 +17,19 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  late Future<List<Playground>> _future;
   final _mapController = MapController();
 
-  // избраната площадка; null = нищо не е избрано (панелът е скрит)
-  Playground? _selected;
+  // помним само id-то; самата площадка я търсим в store при всяко рисуване
+  String? _selectedId;
 
   @override
   void initState() {
     super.initState();
-    _future = fetchPlaygrounds();
+    playgroundsStore.load();
   }
 
   void _select(Playground p) {
-    setState(() => _selected = p);
-    // центрира картата върху пина, без да променя мащаба
+    setState(() => _selectedId = p.id);
     _mapController.move(
       LatLng(p.latitude, p.longitude),
       _mapController.camera.zoom,
@@ -48,7 +46,7 @@ class _MapScreenState extends State<MapScreen> {
 
   Widget _pin(Playground p) {
     final style = conditionStyle(p.condition);
-    final selected = _selected?.id == p.id;
+    final selected = _selectedId == p.id;
 
     return GestureDetector(
       onTap: () => _select(p),
@@ -60,7 +58,6 @@ class _MapScreenState extends State<MapScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            // светъл "ореол" около избрания пин
             color: style.color.withValues(alpha: selected ? 0.3 : 0),
           ),
           child: Container(
@@ -83,12 +80,16 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<Playground>>(
-      future: _future,
-      builder: (context, snapshot) {
-        final playgrounds = snapshot.data ?? [];
-        final loading = snapshot.connectionState != ConnectionState.done;
-        final selected = _selected;
+    return ListenableBuilder(
+      listenable: playgroundsStore,
+      builder: (context, _) {
+        final playgrounds = playgroundsStore.items;
+        final loading = playgroundsStore.loading && playgrounds.isEmpty;
+        final error = playgroundsStore.error;
+
+        // най-свежата версия на избраната площадка (или null)
+        final selected =
+            playgrounds.where((p) => p.id == _selectedId).firstOrNull;
 
         return Stack(
           children: [
@@ -98,9 +99,8 @@ class _MapScreenState extends State<MapScreen> {
                 initialCenter: const LatLng(42.1354, 24.7453), // Пловдив
                 initialZoom: 12,
                 maxZoom: 18,
-                // докосване на празно място = скрива панела
                 onTap: (tapPosition, point) =>
-                    setState(() => _selected = null),
+                    setState(() => _selectedId = null),
               ),
               children: [
                 TileLayer(
@@ -129,7 +129,7 @@ class _MapScreenState extends State<MapScreen> {
 
             if (loading) const Center(child: CircularProgressIndicator()),
 
-            if (snapshot.hasError)
+            if (error != null)
               SafeArea(
                 child: Align(
                   alignment: Alignment.topCenter,
@@ -140,16 +140,13 @@ class _MapScreenState extends State<MapScreen> {
                       borderRadius: BorderRadius.circular(16),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
-                        child: Text(
-                          'Неуспешно зареждане на площадките: ${snapshot.error}',
-                        ),
+                        child: Text(error),
                       ),
                     ),
                   ),
                 ),
               ),
 
-            // панелът от долу, само когато има избрана площадка
             if (selected != null)
               Positioned(
                 left: 0,

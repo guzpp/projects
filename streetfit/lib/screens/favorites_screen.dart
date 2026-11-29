@@ -121,8 +121,10 @@ class _FavoriteTile extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text(
-                      style.label,
+                                        Text(
+                      playground.avgRating == null
+                          ? style.label
+                          : '★ ${playground.avgRating!.toStringAsFixed(1).replaceAll('.', ',')} · ${style.label}',
                       style: const TextStyle(color: AppColors.textMuted),
                     ),
                   ],

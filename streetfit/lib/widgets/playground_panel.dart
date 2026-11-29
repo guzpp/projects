@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'condition_chip.dart';
 import 'equipment_chip.dart';
 import 'favorite_button.dart';
+import 'rating_badge.dart';
   
 class PlaygroundPanel extends StatelessWidget {
   final Playground playground;
@@ -70,7 +71,18 @@ class PlaygroundPanel extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          ConditionChip(condition: playground.condition),
+           Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ConditionChip(condition: playground.condition),
+              RatingBadge(
+                avgRating: playground.avgRating,
+                count: playground.ratingsCount,
+              ),
+            ],
+          ),
           if (equipment.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
