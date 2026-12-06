@@ -5,6 +5,7 @@ import '../services/favorites_store.dart';
 import '../services/playground_service.dart';
 import '../services/playgrounds_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/comments_section.dart';
 import '../widgets/condition_chip.dart';
 import '../widgets/equipment_chip.dart';
 import '../widgets/favorite_button.dart';
@@ -150,6 +151,7 @@ class _PlaygroundDetailScreenState extends State<PlaygroundDetailScreen> {
                       ],
                       const SizedBox(height: 20),
 
+                      // уреди
                       SizedBox(
                         width: double.infinity,
                         child: Card(
@@ -185,6 +187,10 @@ class _PlaygroundDetailScreenState extends State<PlaygroundDetailScreen> {
                           ),
                         ),
                       ),
+
+                      // коментари
+                      const SizedBox(height: 16),
+                      CommentsSection(playgroundId: _p.id),
                     ],
                   ),
                 ),
