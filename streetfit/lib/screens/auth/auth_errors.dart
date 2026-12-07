@@ -16,6 +16,6 @@ String authErrorToBg(AuthException e) {
     case 'over_email_send_rate_limit':
       return 'Твърде много заявки. Изчакай малко и опитай пак.';
     default:
-      return e.message; // непознат код: показваме оригинала
+      return e.message;
   }
 }

@@ -16,7 +16,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _codeCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
-  bool _codeSent = false; // false = стъпка 1, true = стъпка 2
+  bool _codeSent = false; // false = стъпка 1 (имейл), true = стъпка 2 (код)
   bool _loading = false;
 
   @override
@@ -108,10 +108,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 controller: _emailCtrl,
                 enabled: !_codeSent,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Имейл',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Имейл'),
               ),
               const SizedBox(height: 16),
 
@@ -124,19 +121,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 TextField(
                   controller: _codeCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Код от имейла',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration:
+                      const InputDecoration(labelText: 'Код от имейла'),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _passCtrl,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Нова парола',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Нова парола'),
                 ),
                 const SizedBox(height: 16),
                 FilledButton(

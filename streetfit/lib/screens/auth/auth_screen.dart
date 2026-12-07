@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../supabase_client.dart';
 import 'auth_errors.dart';
 import 'forgot_password_screen.dart';
 
-import '../../supabase_client.dart';
+// нещо@нещо.нещо (поне 2 букви след точката)
+final _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -32,12 +34,12 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   Future<void> _submit() async {
-    // спира, ако някое поле не мине проверката
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _loading = true);
@@ -58,7 +60,7 @@ class _AuthScreenState extends State<AuthScreen> {
           data: {'username': _usernameCtrl.text.trim()},
         );
       }
-      // при успех не правим нищо тук: AuthGate сам ще смени екрана
+      // при успех AuthGate сам сменя екрана
     } on AuthException catch (e) {
       _showError(authErrorToBg(e));
     } catch (_) {
@@ -84,23 +86,26 @@ class _AuthScreenState extends State<AuthScreen> {
                   Text(
                     'StreetFit',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineLarge,
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _isLogin ? 'Вход' : 'Регистрация',
+                    _isLogin
+                        ? 'Намери площадка, тренирай и следи напредъка си.'
+                        : 'Създай акаунт',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 24),
 
-                  // потребителско име се показва само при регистрация
+                  // потребителско име само при регистрация
                   if (!_isLogin) ...[
                     TextFormField(
                       controller: _usernameCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Потребителско име',
-                        border: OutlineInputBorder(),
                       ),
                       validator: (value) {
                         if (value == null || value.trim().length < 3) {
@@ -115,12 +120,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   TextFormField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Имейл',
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: const InputDecoration(labelText: 'Имейл'),
                     validator: (value) {
-                      if (value == null || !value.contains('@')) {
+                      final v = value?.trim() ?? '';
+                      if (!_emailRegex.hasMatch(v)) {
                         return 'Въведи валиден имейл';
                       }
                       return null;
@@ -131,10 +134,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   TextFormField(
                     controller: _passwordCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Парола',
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: const InputDecoration(labelText: 'Парола'),
                     validator: (value) {
                       if (value == null || value.length < 6) {
                         return 'Поне 6 символа';
@@ -150,20 +150,24 @@ class _AuthScreenState extends State<AuthScreen> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
-                        : Text(_isLogin ? 'Влез' : 'Регистрирай се'),
+                        : Text(_isLogin ? 'Вход' : 'Регистрирай се'),
                   ),
-                  const SizedBox(height: 8),
+
+                  // само на екрана за вход
                   if (_isLogin)
                     TextButton(
                       onPressed: _loading
                           ? null
                           : () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const ForgotPasswordScreen(),
+                                MaterialPageRoute(
+                                  builder: (_) => const ForgotPasswordScreen(),
+                                ),
                               ),
-                            ),
                       child: const Text('Забравена парола?'),
                     ),
 
@@ -173,8 +177,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         : () => setState(() => _isLogin = !_isLogin),
                     child: Text(
                       _isLogin
-                          ? 'Нямаш профил? Регистрирай се'
-                          : 'Вече имаш профил? Влез',
+                          ? 'Нямаш акаунт? Регистрация'
+                          : 'Вече имаш акаунт? Вход',
                     ),
                   ),
                 ],

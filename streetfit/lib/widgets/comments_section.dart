@@ -194,7 +194,7 @@ class _CommentsSectionState extends State<CommentsSection> {
 
     if (_comments.isEmpty) {
       return const Text(
-        'Още няма коментари. Бъди първата.',
+        'Още няма коментари.',
         style: TextStyle(color: AppColors.textMuted),
       );
     }
